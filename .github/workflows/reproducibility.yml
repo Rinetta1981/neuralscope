@@ -1,0 +1,144 @@
+name: NeuralScope Reproducibility
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/**'
+      - 'notebooks/**'
+      - 'requirements.txt'
+      - '.github/workflows/reproducibility.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      MPLBACKEND: Agg
+      PYTHONHASHSEED: "42"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+          python -m pip install nbformat nbclient ipykernel
+
+      - name: Prepare portable notebook
+        run: python scripts/prepare_notebook.py
+
+      - name: Validate notebook
+        run: |
+          python - <<'PY'
+          import nbformat
+
+          notebook = nbformat.read(
+              "notebooks/NeuralScope_portable.ipynb",
+              as_version=4
+          )
+
+          nbformat.validate(notebook)
+
+          assert len(notebook.cells) == 20
+
+          sources = [
+              cell.source for cell in notebook.cells
+              if cell.cell_type == "code"
+          ]
+
+          assert len(sources) == len(set(sources))
+
+          for source in sources:
+              assert "/kaggle/working" not in source
+              compile(source, "<notebook>", "exec")
+
+          print("All notebook validation checks passed.")
+          PY
+
+      - name: Execute full experimental notebook
+        run: |
+          python - <<'PY'
+          import nbformat
+          from nbclient import NotebookClient
+          from pathlib import Path
+
+          path = "notebooks/NeuralScope_portable.ipynb"
+
+          notebook = nbformat.read(path, as_version=4)
+
+          client = NotebookClient(
+              notebook,
+              timeout=600,
+              kernel_name="python3",
+              resources={
+                  "metadata": {
+                      "path": str(Path.cwd())
+                  }
+              }
+          )
+
+          client.execute()
+
+          nbformat.write(
+              notebook,
+              "notebooks/NeuralScope_executed.ipynb"
+          )
+
+          print("Full notebook execution successful.")
+          PY
+
+      - name: Verify experimental outputs
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          folder = Path("neuralscope_outputs")
+
+          expected = [
+              "neuralscope_exp01_metrics.csv",
+              "neuralscope_exp01_replication.csv",
+              "neuralscope_exp01_statistics.csv",
+              "neuralscope_exp01_probes.csv",
+              "neuralscope_exp02_monitoring.csv",
+              "neuralscope_exp02_enhanced.csv",
+              "neuralscope_final_statistics.csv",
+              "neuralscope_metadata.json",
+              "neuralscope_exp01_results.png",
+              "neuralscope_exp01_latent_map.png"
+          ]
+
+          for filename in expected:
+              path = folder / filename
+              assert path.is_file(), filename
+              assert path.stat().st_size > 0, filename
+              print("Verified:", filename)
+
+          print("All expected outputs verified.")
+          PY
+
+      - name: Preserve original notebook
+        run: |
+          git diff --exit-code -- notebooks/NeuralScope_v0.1_COMPLETE/
+
+      - name: Upload reproduced research artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeuralScope-reproduced-results
+          path: |
+            neuralscope_outputs/
+            notebooks/NeuralScope_portable.ipynb
+            notebooks/NeuralScope_executed.ipynb
+          retention-days: 30
