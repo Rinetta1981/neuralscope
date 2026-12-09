@@ -6,6 +6,8 @@ on:
     paths:
       - 'scripts/**'
       - 'notebooks/**'
+      - 'neuralscope/**'
+      - 'tests/**'
       - 'requirements.txt'
       - '.github/workflows/reproducibility.yml'
 
@@ -36,6 +38,16 @@ jobs:
           python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements.txt
           python -m pip install nbformat nbclient ipykernel
+
+      - name: Validate Python package
+        run: |
+          python -m compileall -q neuralscope tests scripts
+          python -c "import neuralscope; print('NeuralScope version:', neuralscope.__version__)"
+
+      - name: Run automated unit tests
+        id: unit_tests
+        run: |
+          python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Prepare portable notebook
         run: python scripts/prepare_notebook.py
@@ -152,6 +164,7 @@ jobs:
       - name: Summarize reproducibility assessment
         if: always()
         env:
+          UNIT_TEST_STATUS: ${{ steps.unit_tests.outcome }}
           NUMERICAL_STATUS: ${{ steps.numerical.outcome }}
           SCIENTIFIC_STATUS: ${{ steps.scientific.outcome }}
         run: |
@@ -160,6 +173,7 @@ jobs:
             echo ""
             echo "| Assessment | Status |"
             echo "|---|---|"
+            echo "| Automated unit tests | $UNIT_TEST_STATUS |"
             echo "| Strict numerical agreement | $NUMERICAL_STATUS |"
             echo "| Scientific regression checks | $SCIENTIFIC_STATUS |"
             echo ""
