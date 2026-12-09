@@ -1,0 +1,11 @@
+condition,seed,color_selectivity,shape_selectivity
+aware,42,0.6080148,0.7216765
+aware,43,0.4372617,0.5242776
+aware,44,0.49650115,0.4823575
+aware,45,0.48099267,0.62565047
+aware,46,0.4791273,0.6631816
+blind,42,0.0,0.0
+blind,43,0.0,0.0
+blind,44,0.0,0.0
+blind,45,0.0,0.0
+blind,46,0.0,0.0
