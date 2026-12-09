@@ -1,0 +1,34 @@
+# NeuralScope Experimental Results
+
+This directory contains the empirical results from Experiments 01 and 02.
+
+## Experiment 01: Latent Audience Design
+
+- Communication accuracy under different noise conditions
+- Paired comparisons across training seeds
+- Representational geometry and feature selectivity
+- Latent message coordinates
+- Causal audience interventions
+- Fresh-seed replication
+- Linear probing and statistical analysis
+
+## Experiment 02: Latent Register Robustness
+
+- Cross-context error monitoring
+- Message-based monitoring
+- Receiver uncertainty-based monitoring
+- Enhanced monitoring
+- Transfer penalties and statistical comparisons
+
+## Experimental Scale
+
+- 16 unique objects
+- 3 audience conditions
+- 48 object–audience combinations
+- 5 exploratory random seeds
+- 20 replication random seeds
+- 50 trained sender–receiver pairs
+
+Both positive and inconclusive findings are retained to support transparent reporting and reproducibility.
+
+The metadata file documents the computational environment, experimental parameters and random seeds.
