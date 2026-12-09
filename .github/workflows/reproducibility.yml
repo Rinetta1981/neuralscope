@@ -133,7 +133,12 @@ jobs:
         run: |
           git diff --exit-code -- notebooks/NeuralScope_v0.1_COMPLETE/
 
+      - name: Verify numerical reproducibility
+        run: python scripts/compare_results.py
+
       - name: Upload reproduced research artefacts
+        if: always()
+        uses: actions/upload-artifact@v4
         uses: actions/upload-artifact@v4
         with:
           name: NeuralScope-reproduced-results
