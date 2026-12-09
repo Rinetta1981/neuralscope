@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use NeuralScope in your research, please cite this repository."
+
+title: "NeuralScope: Sociolinguistic Interpretability of Multi-Agent AI Communication"
+
+type: software
+
+authors:
+  - family-names: Theodoropoulou
+    given-names: Irene
+
+version: "0.1.0"
+
+date-released: 2026-12-09
+
+repository-code: "https://github.com/Rinetta1981/neuralscope"
+
+license: MIT
+
+abstract: >
+  A sociolinguistically informed computational research
+  framework investigating recipient-conditioned latent
+  communication, representational selectivity, linear
+  decodability, causal audience interventions and
+  cross-context monitoring in neural agents.
+
+keywords:
+  - AI safety
+  - AI alignment
+  - emergent communication
+  - neuralese
+  - sociolinguistics
+  - audience design
+  - representational interpretability
+  - multi-agent systems
+  - linear probing
+  - causal interventions
+  - AI oversight
+  - distribution shift
+  - uncertainty estimation
